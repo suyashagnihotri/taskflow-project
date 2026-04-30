@@ -1,9 +1,7 @@
 import Task from '../models/Task.js';
 import Project from '../models/Project.js';
 
-// @desc    Create a new task
-// @route   POST /api/tasks
-// @access  Private (Admin only)
+
 export const createTask = async (req, res, next) => {
   try {
     const { title, description, dueDate, priority, project, assignedTo } = req.body;

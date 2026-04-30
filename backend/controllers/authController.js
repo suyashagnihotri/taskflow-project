@@ -4,79 +4,71 @@ import generateToken from '../utils/generateToken.js';
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
-export const reg = async (req, res, next) => {
+export const registerUser = async (req, res, next) => {
   try {
-    const { name: n, email: e, password: p } = req.body;
+    const { name, email, password } = req.body;
 
-    const uExist = await User.findOne({ email: e });
+    const userExists = await User.findOne({ email });
 
-    if (uExist) {
-      return res
-        .status(400)
-        .json({ success: false, message: 'User already exists' });
+    if (userExists) {
+      return res.status(400).json({ success: false, message: 'User already exists' });
     }
 
-    const u = await User.create({
-      name: n,
-      email: e,
-      password: p,
+    const user = await User.create({
+      name,
+      email,
+      password,
     });
 
-    if (u) {
+    if (user) {
       res.status(201).json({
         success: true,
         user: {
-          _id: u._id,
-          name: u.name,
-          email: u.email,
+          _id: user._id,
+          name: user.name,
+          email: user.email,
         },
-        token: generateToken(u._id),
+        token: generateToken(user._id),
       });
     } else {
-      res
-        .status(400)
-        .json({ success: false, message: 'Invalid user data' });
+      res.status(400).json({ success: false, message: 'Invalid user data' });
     }
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    next(error);
   }
 };
 
 // @desc    Auth user & get token
 // @route   POST /api/auth/login
 // @access  Public
-export const login = async (req, res, next) => {
+export const loginUser = async (req, res, next) => {
   try {
-    const { email: e, password: p } = req.body;
+    const { email, password } = req.body;
 
     // Check for user email
-    const u = await User.findOne({ email: e }).select('+password');
+    const user = await User.findOne({ email }).select('+password');
 
-    if (!u) {
-      return res
-        .status(401)
-        .json({ success: false, message: 'Invalid credentials' });
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
     // Check if password matches
-    const ok = await u.matchPassword(p);
+    const isMatch = await user.matchPassword(password);
 
-    if (!ok) {
-      return res
-        .status(401)
-        .json({ success: false, message: 'Invalid credentials' });
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
     res.status(200).json({
       success: true,
       user: {
-        _id: u._id,
-        name: u.name,
-        email: u.email,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
       },
-      token: generateToken(u._id),
+      token: generateToken(user._id),
     });
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    next(error);
   }
 };
