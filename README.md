@@ -1,4 +1,4 @@
-# TaskFlow 🚀
+# Task Management System
 
 TaskFlow is a modern, high-performance project management and task tracking application built with the MERN stack. Designed with a stunning "Deep Space" aesthetic, it offers real-time synchronization, comprehensive analytics, and seamless team collaboration tools in a single unified workspace.
 
